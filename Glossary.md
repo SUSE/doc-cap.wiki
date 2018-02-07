@@ -23,3 +23,5 @@ broker
 Helm
 
 Helm Chart
+
+tiller (and other helm related terms; see also https://github.com/kubernetes/helm/blob/master/docs/glossary.md)
