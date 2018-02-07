@@ -8,3 +8,8 @@ Cloud Foundry
 
 SES
 
+Stratos
+
+UAA
+
+buildpack
