@@ -10,7 +10,7 @@ SES
 
 Stratos
 
-UAA
+UAA (see also https://docs.cloudfoundry.org/concepts/glossary.html)
 
 buildpack
 
@@ -25,3 +25,5 @@ Helm
 Helm Chart
 
 tiller (and other helm related terms; see also https://github.com/kubernetes/helm/blob/master/docs/glossary.md)
+
+Kube Glossary: https://kubernetes.io/docs/reference/glossary/?fundamental=true
