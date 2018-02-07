@@ -12,13 +12,15 @@ Stratos
 
 UAA (see also https://docs.cloudfoundry.org/concepts/glossary.html)
 
-buildpack
+buildpack (CF term)
+
+stack (CF term)
 
 USB (Universal Service Broker)
 
-service
+service (CF term)
 
-broker
+broker (CF term)
 
 Helm
 
