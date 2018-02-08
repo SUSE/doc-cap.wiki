@@ -2,7 +2,7 @@ Please add your terms that should go into the SUSE Cloud Application Platform gl
 
 SUSE CAP
 
-SUSE CAASP
+SUSE CaaS Platform
 
 Cloud Foundry
 
