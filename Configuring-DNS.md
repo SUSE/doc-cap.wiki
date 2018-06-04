@@ -7,7 +7,8 @@ There are 3 subdomains, plus wildcards, needed for a CAP cluster. A second level
 * `ssh.cap-cluster.example.com`: Record pointing to the IP address of the `diego-access` pod's load balancer.
 * `tcp.cap-cluster.example.com`: Record pointing to the IP address of the `tcp-router` pod's load balancer.
 * `uaa.cap-cluster.example.com`: Record pointing to the IP address of the `uaa` pod's load balancer.
-** `*.uaa.cap-cluster.example.com`: A wildcard entry pointing to the same load balancer. **TODO** Can this be a `CNAME` of the UAA record?
+  * `*.uaa.cap-cluster.example.com`: A wildcard entry pointing to the same load balancer.  
+    **TODO** Can this be a `CNAME` of the UAA record?
 
 The CF CLI connects to an endpoint of the cluster, in this case it would be `api.cap-cluster.example.com`.
 
