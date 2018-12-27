@@ -9,11 +9,13 @@ This is all fragile, and fixing a damaged deployment is difficult, so the CAP Gu
 $ git clone https://github.com/prabalsharma/automation.git
 $ cd automation/caasp-openstack-heat
 ```
-Edit heat-environment.yaml.example with your DNS server and desired internal Kube cluster network range. Do not overlap with the CaaSP defaults of 172.16.0.0/13 and 172.24.0.0/16. Current usable DNS servers are 10.84.2.20, 10.84.2.21, and 10.84.100.100.
+Edit `heat-environment.yaml.example` with your DNS server and desired internal Kube cluster network range. Do not overlap with the CaaSP defaults of 172.16.0.0/13 and 172.24.0.0/16. Current usable DNS servers are 10.84.2.20, 10.84.2.21, and 10.84.100.100.
 
+This is my `heat-environment.yaml.example` file:
+```
 ---
 parameters:
-  root_password: rootpass
+  root_password: password
   admin_flavor: m1.large
   master_flavor: m1.xlarge
   worker_flavor: m1.xlarge
@@ -22,6 +24,7 @@ parameters:
   dns_nameserver: 10.84.100.100
   worker_num_volumes: 0
   worker_volume_size: 60
+```
 
 ./caasp-openstack --build -m 1 -w 3 --openrc <path to your ECP openrc.sh> --image CaaSP-3.0.0-GMC --name <your stack name>
 ```
