@@ -29,7 +29,7 @@ Create your cluster with this command:
 ```
 ./caasp-openstack --build -m 1 -w 3 --openrc <path to your ECP openrc.sh> --image CaaSP-3.0.0-GMC --name <your stack name>
 ```
-2. When you see `Velum started!`, open a Web browser to the floating IP address assigned to the admin node + omg.howdoi.website, e.g. https://10.86.2.234.omg.howdoi.website. Use the admin node internal IP address for the `internal dashboard location` address, and check the box to install Tiller. Continue through the screens for selecting nodes, and on the screen for configuring the `External Kubernetes API FQDN` and `External Dashboard FQDN`, use the master and admin floating IP addresses + omg.howdoi.website, then bootstrap the cluster.
+2. When you see `Velum started!`, open a Web browser to the floating IP address assigned to the admin node + omg.howdoi.website, e.g. https://10.86.2.234.omg.howdoi.website. Use the admin node internal IP address for the `internal dashboard location` address, and check the box to install Tiller. Continue through the screens for selecting nodes, and on the screen for configuring the `External Kubernetes API FQDN` and `External Dashboard FQDN`, use the master and admin floating IP addresses + omg.howdoi.website, e.g. 10.86.2.234.omg.howdoi.website and 10.86.2.119.omg.howdoi.website, then bootstrap the cluster.
 
 3. After the new CaaSP cluster has bootstrapped, download your Kubeconfig file and verify that you can connect to the cluster with `kubectl get nodes`. Then apply the SUSE/cf-ci scripts to set up PSPs and create an NFS storage class on the worker nodes by opening an SSH session to your master node, cloning the cf-ci repo, and running the cluster prep script:
 ```
