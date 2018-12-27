@@ -4,6 +4,8 @@ I tried upgrading CaaSP 3.0 (`transactional-update up`), and my CAP deployments 
 
 This is all fragile, and fixing a damaged deployment is difficult, so the CAP Guides must present exact perfect steps for customers to get it right the first time.
 
+All commands are run on your workstation, except for the commands that are run on your Kube master node.
+
 1. Create a CaaSP cluster on ECP:
 ```
 $ git clone https://github.com/prabalsharma/automation.git
