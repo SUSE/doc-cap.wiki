@@ -35,7 +35,7 @@ Create your cluster with this command:
 
 3. After the new CaaSP cluster has bootstrapped, download your Kubeconfig file and verify that you can connect to the cluster with `kubectl get nodes`. Then apply the SUSE/cf-ci scripts to set up PSPs and create an NFS storage class on the worker nodes by opening an SSH session to your master node, cloning the cf-ci repo, and running the cluster prep script:
 ```
-ssh root@<master-ip>
+# ssh root@<master-ip>
 password: password
 # git clone https://github.com/SUSE/cf-ci.git
 # bash cf-ci/automation-scripts/prep-new-cluster.sh
