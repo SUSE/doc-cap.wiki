@@ -1,4 +1,4 @@
-I spent many days testing different deployment configurations on ECP, because ever since the introduction of manually configuring pod security policies (PSPs) I have not had a successful deployment, and we doc peeps are getting conflicting information. (We have a long-standing issue of the [CAP Guides](http://docserv.nue.suse.com/documents/CAP_1/cap-guides/single-html/) containing too many errors, and it takes too long to get reliable information to write new material and maintain the old material. This is not a sustainable workflow and it needs to improve.)
+I spent many days testing different deployment configurations on ECP, because ever since the introduction of manually configuring pod security policies (PSPs) I have not had a successful deployment, and we doc peeps are getting conflicting information. We must have accurate information to write up for our customers.
 
 The basis for my testing is [Setup CAP on CaaSP on ECP](https://github.com/SUSE/cloudfoundry/wiki/Setup-CAP-on-CaaSP-on-ECP). Prabal's scripts automate creating an NFS storage class and applying PSPs. I forked SUSE/cf-ci to test various PSP configurations. The steps on this page create a successful deployment using the original SUSE/cf-ci configurations. The PSPs do not make sense to me as it seems the end result is akin to mode 0777, but at least I get a working deployment.
 
@@ -119,7 +119,7 @@ $ watch -c 'kubectl get pods --namespace stratos'
   ##press ctrl+c to stop
 ```
 
-I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. Customers will not use the cf-ci scripts; always keep in mind the customer experience.
+I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do we tell customers?
 
 
 
