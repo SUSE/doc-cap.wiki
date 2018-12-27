@@ -1,6 +1,6 @@
 I spent many days testing different deployment configurations on ECP, because ever since the introduction of manually configuring pod security policies (PSPs) I have not had a successful deployment, and we doc peeps are getting conflicting information. The basis for my testing is [Setup CAP on CaaSP on ECP](https://github.com/SUSE/cloudfoundry/wiki/Setup-CAP-on-CaaSP-on-ECP). (Refer to this page if you have any questions about the steps in this document.) Prabal's scripts automate creating an NFS storage class and applying PSPs. I forked SUSE/cf-ci to test various PSP configurations. The steps on this page create a successful deployment using the original SUSE/cf-ci configurations, but the PSPs do not make sense to me as it seems the end result is akin to mode 0777.
 
-I tried upgrading CaaSP 3.0 (`transactional-update up`), and my CAP deployments failed. I do not know why, and have not had time yet to test different PSP configurations. So this is on the stock CaaSP 3.0 GMC image in ECP.
+I tried upgrading CaaSP 3.0 (`transactional-update up`), and my CAP deployments failed. I do not know why, and have not had time yet to test different PSP configurations. So the following steps are on the stock CaaSP 3.0 GMC image in ECP.
 
 This is all fragile, and fixing a damaged deployment is difficult, so the CAP Guides must present exact perfect steps for customers to get it right the first time.
 
