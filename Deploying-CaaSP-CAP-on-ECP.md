@@ -49,12 +49,12 @@ In ECP, associate a floating IP address to one of your worker nodes, which in th
 After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal worker IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
 ```
 env:    
-    DOMAIN: _10.86.1.44_.omg.howdoi.website
-    UAA_HOST: uaa._10.86.1.44_.omg.howdoi.website
+    DOMAIN: 10.86.1.44.omg.howdoi.website
+    UAA_HOST: uaa.10.86.1.44.omg.howdoi.website
     UAA_PORT: 2793
     
 kube:
-    external_ips: ["_10.86.1.44_", "_172.24.8.6_", "_172.24.8.24_", "_172.24.8.15_"]
+    external_ips: ["10.86.1.44", "172.24.8.6", "172.24.8.24", "172.24.8.15"]
     
     storage_class: 
         persistent: "persistent"
@@ -82,9 +82,9 @@ I left out the `["SYS_RESOURCE"]` entries because of failed deployments.
 5. Deploy UAA, SCF, and Stratos
 
 Run the following commands to deploy CAP. Wait for each one to successfully complete before going to the next one. The only pods that can appear as `0/1 Completed` are  
-`secret-generation-*` and `post-deployment-setup-*`. All others must be `1/1 Completed`
+`secret-generation-*` and `post-deployment-setup-*`. All others must be `1/1 Running`
 
-For Stratos, you must create a new TCP 8443 rule for the worker security group.
+For Stratos, you must first create a new TCP 8443 rule for the worker security group in ECP.
 
 ```
 $ kubectl create namespace uaa
@@ -97,6 +97,7 @@ $ helm install suse/uaa \
 --values scf-config-values.yaml
 
 $ watch -c 'kubectl get pods --namespace uaa'
+  ##press ctrl+c to stop
 
 $ SECRET=$(kubectl get pods --namespace uaa \
 -o jsonpath='{.items[?(.metadata.name=="uaa-0")].spec.containers[?(.name=="uaa")].env[?(.name=="INTERNAL_CA_CERT")].valueFrom.secretKeyRef.name}')
@@ -105,6 +106,7 @@ $ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
 -o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
 
 $ watch -c 'kubectl get pods --namespace scf'
+  ##press ctrl+c to stop
 
 $ helm install suse/console \
 --name susecf-console \
@@ -112,9 +114,10 @@ $ helm install suse/console \
 --values scf-config-values.yaml
 
 $ watch -c 'kubectl get pods --namespace stratos'
+  ##press ctrl+c to stop
 ```
 
-I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved, they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides,
+I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved, they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides.
 
 
 
