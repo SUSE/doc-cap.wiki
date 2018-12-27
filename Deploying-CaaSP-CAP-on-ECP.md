@@ -41,9 +41,10 @@ bash cf-ci/automation-scripts/prep-new-cluster.sh
 Run `kubectl get storageclass` and `kubectl get psp` to verify.
 
 4. Configuring the CAP deployment
+
 In ECP, attach a floating IP address to one of your worker nodes. In a real production deployment there would be a load balancer or ingress controller. For quick testing and not hassling with DNS, use a worker node. Then use this as your domain address in your `scf-config-value.yaml` file.
 
-After months of confusion, I finally figured out a working configuring for the `external_ips:`. This is the internal IP addresses that expose services externally.  Use the internal IP addresses of the worker nodes, and also enter your domain IP address, which is required for Stratos.
+After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
 ```
 env:    
     DOMAIN: _10.86.1.7_.omg.howdoi.website
