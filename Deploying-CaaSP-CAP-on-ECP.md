@@ -80,7 +80,10 @@ I left out the `["SYS_RESOURCE"]` entries because of failed deployments.
 5. Deploy UAA, SCF, and Stratos
 
 Run the following commands to deploy CAP. Wait for each one to successfully complete before going to the next one. The only pods that can appear as `0/1 Completed` are  
-`secret-generation-*` and `post-deployment-setup-*`.
+`secret-generation-*` and `post-deployment-setup-*`. All others must be `1/1 Completed`
+
+For Stratos, you must create a new TCP 8443 rule for the worker security group.
+
 ```
 $ kubectl create namespace uaa
 $ kubectl create namespace scf
@@ -99,6 +102,17 @@ $ SECRET=$(kubectl get pods --namespace uaa \
 $ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
 -o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
 
+$ watch -c 'kubectl get pods --namespace scf'
+
+$ helm install suse/console \
+--name susecf-console \
+--namespace stratos \
+--values scf-config-values.yaml
+
+$ watch -c 'kubectl get pods --namespace stratos'
+```
+
+I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved, they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides,
 
 
 
