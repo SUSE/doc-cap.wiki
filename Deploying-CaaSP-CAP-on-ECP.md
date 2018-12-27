@@ -35,24 +35,24 @@ Create your cluster with this command:
 ```
 ssh root@<master-ip>
 password: password
-git clone https://github.com/SUSE/cf-ci.git
-bash cf-ci/automation-scripts/prep-new-cluster.sh
+# git clone https://github.com/SUSE/cf-ci.git
+# bash cf-ci/automation-scripts/prep-new-cluster.sh
 ```
 Run `kubectl get storageclass` and `kubectl get psp` to verify.
 
 4. Configuring the CAP deployment
 
-In ECP, attach a floating IP address to one of your worker nodes. In a real production deployment there would be a load balancer or ingress controller. For quick testing and not hassling with DNS, use a worker node. Then use this as your domain address in your `scf-config-value.yaml` file.
+In ECP, associate a floating IP address to one of your worker nodes, which in the following examples is 10.86.1.44. In a real production deployment there would be a load balancer or ingress controller and a real DNS/DHCP server. For quick testing use the IP address of a worker node. Then use this as your domain address in your `scf-config-value.yaml` file.
 
-After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
+After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal worker IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
 ```
 env:    
-    DOMAIN: _10.86.1.7_.omg.howdoi.website
-    UAA_HOST: uaa._10.86.1.7_.omg.howdoi.website
+    DOMAIN: _10.86.1.44_.omg.howdoi.website
+    UAA_HOST: uaa._10.86.1.44_.omg.howdoi.website
     UAA_PORT: 2793
     
 kube:
-    external_ips: ["_10.86.1.7_", "_172.24.8.6_", "_172.24.8.24_", "_172.24.8.15_"]
+    external_ips: ["_10.86.1.44_", "_172.24.8.6_", "_172.24.8.24_", "_172.24.8.15_"]
     
     storage_class: 
         persistent: "persistent"
@@ -75,6 +75,30 @@ secrets:
     # Create a password for your UAA client secret
     UAA_ADMIN_CLIENT_SECRET: password
 ```
+I left out the `["SYS_RESOURCE"]` entries because of failed deployments.
+
+5. Deploy UAA, SCF, and Stratos
+
+Run the following commands to deploy CAP. Wait for each one to successfully complete before going to the next one. The only pods that can appear as `0/1 Completed` are  
+`secret-generation-*` and `post-deployment-setup-*`.
+```
+$ kubectl create namespace uaa
+$ kubectl create namespace scf
+$ kubectl create namespace stratos
+
+$ helm install suse/uaa \
+--name susecf-uaa \
+--namespace uaa \
+--values scf-config-values.yaml
+
+$ watch -c 'kubectl get pods --namespace uaa'
+
+$ SECRET=$(kubectl get pods --namespace uaa \
+-o jsonpath='{.items[?(.metadata.name=="uaa-0")].spec.containers[?(.name=="uaa")].env[?(.name=="INTERNAL_CA_CERT")].valueFrom.secretKeyRef.name}')
+
+$ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
+-o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
+
 
 
 
