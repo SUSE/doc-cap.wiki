@@ -17,6 +17,7 @@ Edit `heat-environment.yaml.example` with your DNS server and desired internal K
 
 This is my `heat-environment.yaml.example` file:
 ```
+
 ---
 parameters:
   root_password: password
@@ -43,6 +44,12 @@ password: password
 # bash cf-ci/automation-scripts/prep-new-cluster.sh
 ```
 Run `kubectl get storageclass` and `kubectl get psp` to verify.
+
+This is the `cap-psp-rbac.yaml` file applied by `prep-new-cluster.sh`:
+```
+
+
+
 
 4. Configuring the CAP deployment
 
@@ -118,8 +125,118 @@ $ helm install suse/console \
 $ watch -c 'kubectl get pods --namespace stratos'
   ##press ctrl+c to stop
 ```
+---
+apiVersion: extensions/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: suse.cap.psp
+  annotations:
+    seccomp.security.alpha.kubernetes.io/allowedProfileNames: '*'
+spec:
+  # Privileged
+  #privileged: false      	<<< default in suse.caasp.psp.unprivileged
+  privileged: true
+  # Volumes and File Systems
+  volumes:
+    # Kubernetes Pseudo Volume Types
+    - configMap
+    - secret
+    - emptyDir
+    - downwardAPI
+    - projected
+    - persistentVolumeClaim
+    # Networked Storage
+    - nfs
+    - rbd
+    - cephFS
+    - glusterfs
+    - fc
+    - iscsi
+    # Cloud Volumes
+    - cinder
+    - gcePersistentDisk
+    - awsElasticBlockStore
+    - azureDisk
+    - azureFile
+    - vsphereVolume
+  allowedFlexVolumes: []
+  allowedHostPaths:
+    # Note: We don't allow hostPath volumes above, but set this to a path we
+    # control anyway as a belt+braces protection. /dev/null may be a better
+    # option, but the implications of pointing this towards a device are
+    # unclear.
+    - pathPrefix: /opt/kubernetes-hostpath-volumes
+  readOnlyRootFilesystem: false
+  # Users and groups
+  runAsUser:
+    rule: RunAsAny
+  supplementalGroups:
+    rule: RunAsAny
+  fsGroup:
+    rule: RunAsAny
+  # Privilege Escalation
+  #allowPrivilegeEscalation: false	   <<< default in suse.caasp.psp.unprivileged
+  allowPrivilegeEscalation: true
+  #defaultAllowPrivilegeEscalation: false  <<< default in suse.caasp.psp.unprivileged
+  # Capabilities
+  allowedCapabilities: []
+  defaultAddCapabilities: []
+  requiredDropCapabilities: []
+  # Host namespaces
+  hostPID: false
+  hostIPC: false
+  hostNetwork: false
+  hostPorts:
+  - min: 0
+    max: 65535
+  # SELinux
+  seLinux:
+    # SELinux is unsed in CaaSP
+    rule: 'RunAsAny'
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: suse:cap:psp
+rules:
+  - apiGroups: ['extensions']
+    resources: ['podsecuritypolicies']
+    verbs: ['use']
+    resourceNames: ['suse.cap.psp']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cap:clusterrole
+roleRef:
+  kind: ClusterRole
+  name: suse:cap:psp
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: default
+  namespace: uaa
+- kind: ServiceAccount
+  name: default
+  namespace: scf
+- kind: ServiceAccount
+  name: default
+  namespace: stratos
+- kind: ServiceAccount
+  name: default
+  namespace: pg-sidecar
+- kind: ServiceAccount
+  name: default
+  namespace: mysql-sidecar
+# Workaround test-brain serviceaccount psp issue for brains tests.
+# We should remove the line which checks for this in run-test when we have a better
+# way of adding the appropriate permissions to the brain tests
+- kind: ServiceAccount
+  name: test-brain
+namespace: scf
+```
 
-I have heard discussion that the PSPs should be applied automatically, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do we tell customers?
+I have heard discussion that the PSPs should be applied automatically via Helm charts, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do we tell customers?
 
 
 
