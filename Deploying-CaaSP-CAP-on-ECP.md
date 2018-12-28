@@ -231,7 +231,7 @@ $ watch -c 'kubectl get pods --namespace stratos'
   ##press ctrl+c to stop
 ```
 
-I have heard discussion that the PSPs should be applied automatically via Helm charts, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do we tell customers?
+I have heard discussion that the PSPs should be applied automatically via Helm charts, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do I tell customers?
 
 
 
