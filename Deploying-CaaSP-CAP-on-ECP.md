@@ -17,7 +17,6 @@ Edit `heat-environment.yaml.example` with your DNS server and desired internal K
 
 This is my `heat-environment.yaml.example` file:
 ```
-
 ---
 parameters:
   root_password: password
@@ -46,84 +45,6 @@ password: password
 Run `kubectl get storageclass` and `kubectl get psp` to verify.
 
 This is the `cap-psp-rbac.yaml` file applied by `prep-new-cluster.sh`:
-```
-
-
-
-
-4. Configuring the CAP deployment
-
-In ECP, associate a floating IP address to one of your worker nodes, which in the following examples is 10.86.1.44. In a real production deployment there would be a load balancer or ingress controller and a real DNS/DHCP server. For quick testing use the IP address of a worker node. Then use this as your domain address in your `scf-config-value.yaml` file.
-
-After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal worker IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
-```
-env:    
-    DOMAIN: 10.86.1.44.omg.howdoi.website
-    UAA_HOST: uaa.10.86.1.44.omg.howdoi.website
-    UAA_PORT: 2793
-    
-kube:
-    external_ips: ["10.86.1.44", "172.24.8.6", "172.24.8.24", "172.24.8.15"]
-    
-    storage_class: 
-        persistent: "persistent"
-        shared: "shared"
-    
-    registry: 
-        hostname: "registry.suse.com"
-        username: ""
-        password: ""
-    organization: "cap"
-    
-    auth: rbac    
-    psp:
-        privileged: "suse.cap.psp"
-    
-secrets:
-    # Create a password for your CAP cluster
-    CLUSTER_ADMIN_PASSWORD: password
-    
-    # Create a password for your UAA client secret
-    UAA_ADMIN_CLIENT_SECRET: password
-```
-I left out the `["SYS_RESOURCE"]` entries because of failed deployments.
-
-5. Deploy UAA, SCF, and Stratos
-
-Run the following commands to deploy CAP. Wait for each one to successfully complete before going to the next one. The only pods that can appear as `0/1 Completed` are  
-`secret-generation-*` and `post-deployment-setup-*`. All others must be `1/1 Running`
-
-For Stratos, you must first create a new TCP 8443 rule for the worker security group in ECP.
-
-```
-$ kubectl create namespace uaa
-$ kubectl create namespace scf
-$ kubectl create namespace stratos
-
-$ helm install suse/uaa \
---name susecf-uaa \
---namespace uaa \
---values scf-config-values.yaml
-
-$ watch -c 'kubectl get pods --namespace uaa'
-  ##press ctrl+c to stop
-
-$ SECRET=$(kubectl get pods --namespace uaa \
--o jsonpath='{.items[?(.metadata.name=="uaa-0")].spec.containers[?(.name=="uaa")].env[?(.name=="INTERNAL_CA_CERT")].valueFrom.secretKeyRef.name}')
-
-$ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
--o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
-
-$ watch -c 'kubectl get pods --namespace scf'
-  ##press ctrl+c to stop
-
-$ helm install suse/console \
---name susecf-console \
---namespace stratos \
---values scf-config-values.yaml
-
-$ watch -c 'kubectl get pods --namespace stratos'
-  ##press ctrl+c to stop
 ```
 ---
 apiVersion: extensions/v1beta1
@@ -234,6 +155,80 @@ subjects:
 - kind: ServiceAccount
   name: test-brain
 namespace: scf
+```
+4. Configuring the CAP deployment
+
+In ECP, associate a floating IP address to one of your worker nodes, which in the following examples is 10.86.1.44. In a real production deployment there would be a load balancer or ingress controller and a real DNS/DHCP server. For quick testing use the IP address of a worker node. Then use this as your domain address in your `scf-config-value.yaml` file.
+
+After months of confusion, I finally figured out a working configuration for `external_ips:`. This is the internal worker IP addresses that expose services externally.  Use the internal IP addresses of your worker nodes, and also enter your domain IP address, which is required for Stratos.
+```
+env:    
+    DOMAIN: 10.86.1.44.omg.howdoi.website
+    UAA_HOST: uaa.10.86.1.44.omg.howdoi.website
+    UAA_PORT: 2793
+    
+kube:
+    external_ips: ["10.86.1.44", "172.24.8.6", "172.24.8.24", "172.24.8.15"]
+    
+    storage_class: 
+        persistent: "persistent"
+        shared: "shared"
+    
+    registry: 
+        hostname: "registry.suse.com"
+        username: ""
+        password: ""
+    organization: "cap"
+    
+    auth: rbac    
+    psp:
+        privileged: "suse.cap.psp"
+    
+secrets:
+    # Create a password for your CAP cluster
+    CLUSTER_ADMIN_PASSWORD: password
+    
+    # Create a password for your UAA client secret
+    UAA_ADMIN_CLIENT_SECRET: password
+```
+I left out the `["SYS_RESOURCE"]` entries because of failed deployments.
+
+5. Deploy UAA, SCF, and Stratos
+
+Run the following commands to deploy CAP. Wait for each one to successfully complete before going to the next one. The only pods that can appear as `0/1 Completed` are  
+`secret-generation-*` and `post-deployment-setup-*`. All others must be `1/1 Running`
+
+For Stratos, you must first create a new TCP 8443 rule for the worker security group in ECP.
+
+```
+$ kubectl create namespace uaa
+$ kubectl create namespace scf
+$ kubectl create namespace stratos
+
+$ helm install suse/uaa \
+--name susecf-uaa \
+--namespace uaa \
+--values scf-config-values.yaml
+
+$ watch -c 'kubectl get pods --namespace uaa'
+  ##press ctrl+c to stop
+
+$ SECRET=$(kubectl get pods --namespace uaa \
+-o jsonpath='{.items[?(.metadata.name=="uaa-0")].spec.containers[?(.name=="uaa")].env[?(.name=="INTERNAL_CA_CERT")].valueFrom.secretKeyRef.name}')
+
+$ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
+-o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
+
+$ watch -c 'kubectl get pods --namespace scf'
+  ##press ctrl+c to stop
+
+$ helm install suse/console \
+--name susecf-console \
+--namespace stratos \
+--values scf-config-values.yaml
+
+$ watch -c 'kubectl get pods --namespace stratos'
+  ##press ctrl+c to stop
 ```
 
 I have heard discussion that the PSPs should be applied automatically via Helm charts, rather than requiring the CAP admin to apply them manually. Until this is resolved they must be applied manually, either by using the cf-ci scripts, or per the instructions in the CAP Guides. What do we tell customers?
