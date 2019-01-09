@@ -201,10 +201,6 @@ Run the following commands to deploy CAP. Wait for each one to successfully comp
 For Stratos, you must first create a new TCP 8443 rule for the worker security group in ECP.
 
 ```
-$ kubectl create namespace uaa
-$ kubectl create namespace scf
-$ kubectl create namespace stratos
-
 $ helm install suse/uaa \
 --name susecf-uaa \
 --namespace uaa \
@@ -218,6 +214,11 @@ $ SECRET=$(kubectl get pods --namespace uaa \
 
 $ CA_CERT="$(kubectl get secret $SECRET --namespace uaa \
 -o jsonpath="{.data['internal-ca-cert']}" | base64 --decode -)"
+
+$ helm install suse/uaa \
+--name susecf-uaa \
+--namespace uaa \
+--values scf-config-values.yaml
 
 $ watch -c 'kubectl get pods --namespace scf'
   ##press ctrl+c to stop
